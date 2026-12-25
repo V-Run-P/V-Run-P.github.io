@@ -163,6 +163,29 @@
     });
   }
 
+  /* ---------------- LinkedIn posts: LinkedIn's own card loads only when a visitor asks for it ---------------- */
+  function initPosts() {
+    $all(".post-toggle").forEach(function (btn) {
+      var box = document.getElementById(btn.getAttribute("aria-controls"));
+      if (!box) return;
+      btn.hidden = false;
+      btn.addEventListener("click", function () {
+        var open = btn.getAttribute("aria-expanded") === "true";
+        if (!open && !box.firstChild) {
+          var card = document.createElement("iframe");
+          card.src = "https://www.linkedin.com/embed/feed/update/urn:li:" + btn.getAttribute("data-post") + "?collapsed=1";
+          card.title = btn.getAttribute("data-title");
+          card.height = btn.getAttribute("data-height");
+          card.setAttribute("allowfullscreen", "");
+          box.appendChild(card);
+        }
+        box.hidden = open;
+        btn.setAttribute("aria-expanded", open ? "false" : "true");
+        btn.textContent = open ? "Show the post here" : "Hide the post";
+      });
+    });
+  }
+
   /* ---------------- Dark mode: follows the system until the visitor picks one ---------------- */
   function initTheme() {
     var btn = $(".theme-toggle");
@@ -382,6 +405,7 @@
     initResumePickers();
     initPubFilters();
     initCite();
+    initPosts();
     initReflow();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
